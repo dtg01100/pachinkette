@@ -97,6 +97,9 @@ var _drain_mat: StandardMaterial3D
 var _drained_ids: Dictionary = {}
 
 var _stall_timers: Dictionary = {}
+var _coins_container: Node3D
+var _prune_timer: float = 0.0
+var _last_visual_pull: float = -1.0
 
 var _baize_mat: StandardMaterial3D
 var _brass_mat: StandardMaterial3D
@@ -123,7 +126,9 @@ func _process(delta: float) -> void:
 		_plunger_pull = move_toward(_plunger_pull, target_pull, delta * 1.9)
 	else:
 		_plunger_pull = target_pull
-	_update_plunger_visual()
+	if not is_equal_approx(_plunger_pull, _last_visual_pull):
+		_last_visual_pull = _plunger_pull
+		_update_plunger_visual()
 
 	# Animate Bell Bumper flash & scale pop.
 	if _bell_flash > 0.0:
@@ -150,8 +155,16 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	_update_movers()
-	_prune_cooldowns()
+	_prune_timer += delta
+	if _prune_timer >= 1.0:
+		_prune_timer = 0.0
+		_prune_cooldowns()
 	_damp_exit_chute_and_check_stalls(delta)
+
+
+## Registers the main Coins container so per-tick queries avoid group lookups.
+func set_coins_container(container: Node3D) -> void:
+	_coins_container = container
 
 
 ## Replaces the inner playfield (pins, bell bumper, bonus gate, moving brass
@@ -633,15 +646,19 @@ func up_slope() -> Vector3:
 ## overlapping coins inside it. Returns {busy: bool, resting_coin: RigidBody3D?}.
 func inspect_launch_lane() -> Dictionary:
 	var lane_min_x := board_width * 0.5 - lane_width - 0.02
+	var lane_max_x := board_width * 0.5 + 0.04
 	var lowest_resting: RigidBody3D = null
 	var lowest_z := -INF
 	var inv_basis := global_transform.basis.inverse()
-	for node in get_tree().get_nodes_in_group("coins"):
+	var nodes: Array = _coins_container.get_children() if _coins_container != null else get_tree().get_nodes_in_group("coins")
+	for node in nodes:
 		if not (node is RigidBody3D):
 			continue
 		var coin := node as RigidBody3D
+		if coin.global_position.y < 0.28:
+			continue
 		var lp := to_local(coin.global_position)
-		if lp.x > lane_min_x and lp.z > ARCH_CENTER.y - 0.04 and lp.y < glass_clearance + 0.04:
+		if lp.x > lane_min_x and lp.x < lane_max_x and lp.z > ARCH_CENTER.y - 0.04 and lp.z < 0.74 and lp.y > -0.02 and lp.y < glass_clearance + 0.04:
 			var vl := inv_basis * coin.linear_velocity
 			if vl.z < -0.25:
 				return {"busy": true, "resting_coin": null}
@@ -1357,6 +1374,7 @@ func _spawn_pins(pin_positions: Array[Vector2]) -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = multimesh
 	mmi.material_override = _brass_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(mmi)
 	_layout_root.add_child(body)
 
@@ -1996,36 +2014,46 @@ func _build_exit_baffle() -> void:
 
 
 func _damp_exit_chute_and_check_stalls(delta: float) -> void:
-	for node in get_tree().get_nodes_in_group("coins"):
+	var inv_basis := global_transform.basis.inverse()
+	var gate_min_x := board_width * 0.5 - lane_width - 0.04
+	var nodes: Array = _coins_container.get_children() if _coins_container != null else get_tree().get_nodes_in_group("coins")
+	for node in nodes:
 		if not (node is RigidBody3D):
 			continue
 		var coin := node as RigidBody3D
 		var p := coin.global_position
+		if coin.sleeping:
+			if coin.continuous_cd and p.y <= 0.14:
+				coin.continuous_cd = false
+			continue
+		if p.y <= 0.14:
+			if coin.continuous_cd:
+				coin.continuous_cd = false
+			continue
 		# Smooth analytical outer-arch rail glide.
 		var lp := to_local(p)
-		if lp.z <= ARCH_CENTER.y + 0.04 and lp.y < glass_clearance + 0.02:
+		if lp.z <= ARCH_CENTER.y + 0.04 and lp.y > -0.02 and lp.y < glass_clearance + 0.02:
 			var rel := Vector2(lp.x, lp.z) - ARCH_CENTER
 			var r := rel.length()
 			var r_track := ARCH_RADIUS_OUTER - 0.056
 			if r >= r_track - 0.05 and r <= ARCH_RADIUS_OUTER + 0.02:
 				var n_out := rel / r
 				var t_ccw := Vector2(n_out.y, -n_out.x)
-				var vl := global_transform.basis.inverse() * coin.linear_velocity
+				var vl := inv_basis * coin.linear_velocity
 				var v2 := Vector2(vl.x, vl.z)
 				var v_t := v2.dot(t_ccw)
 				var g_in := -8.95 * n_out.y
 				if v_t > 0.35 and (v_t * v_t / r_track >= g_in - 0.4 or n_out.x > 0.65):
 					var snapped_2d := ARCH_CENTER + n_out * r_track
 					coin.global_position = to_global(Vector3(snapped_2d.x, lp.y, snapped_2d.y))
-					var speed := maxf(v_t, v2.length() * (1.0 - 0.002))
+					var speed := maxf(v_t, v2.length() * (1.0 - 0.24 * delta))
 					var fixed_v2 := t_ccw * speed
 					coin.linear_velocity = global_transform.basis * Vector3(fixed_v2.x, 0.0, fixed_v2.y)
 
 		# One-way shooter-lane gate: deflect downward coins near the top of the
 		# launch lane leftward into the right pin field so they can never fall back in.
-		var gate_min_x := board_width * 0.5 - lane_width - 0.04
-		if lp.x > gate_min_x and lp.z >= ARCH_CENTER.y - 0.16 and lp.z <= ARCH_CENTER.y + 0.02 and lp.y < glass_clearance + 0.02:
-			var gvl := global_transform.basis.inverse() * coin.linear_velocity
+		if lp.x > gate_min_x and lp.z >= ARCH_CENTER.y - 0.16 and lp.z <= ARCH_CENTER.y + 0.02 and lp.y > -0.02 and lp.y < glass_clearance + 0.02:
+			var gvl := inv_basis * coin.linear_velocity
 			if gvl.z > 0.0:
 				gvl.x = minf(gvl.x, -0.75)
 				gvl.z = minf(gvl.z, 0.25)
@@ -2079,6 +2107,7 @@ func _add_rail(body: PhysicsBody3D, center: Vector3, size: Vector3, material: St
 	mesh.mesh = box_mesh
 	mesh.material_override = material
 	mesh.position = center
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(mesh)
 
 
@@ -2117,4 +2146,5 @@ func _add_rail_between(body: PhysicsBody3D, a: Vector3, b: Vector3, thickness: f
 	mesh.mesh = box_mesh
 	mesh.material_override = material
 	mesh.transform = Transform3D(basis, center)
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(mesh)

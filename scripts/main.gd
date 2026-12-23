@@ -76,6 +76,11 @@ var _sparkle_mat: StandardMaterial3D
 var _save_dirty := false
 var _save_debounce := 0.0
 var _launch_cooldown := 0.0
+var _oob_timer := 0.0
+
+var _coin_multimesh_node: MultiMeshInstance3D
+var _coin_mm: MultiMesh
+var _standard_coins: Array[RigidBody3D] = []
 
 var _picker_cards: Array[PanelContainer] = []
 var _picker_drag_active := false
@@ -91,6 +96,10 @@ var _picker_touch_id := -1
 
 func _ready() -> void:
 	COIN_SCRIPT.set_clink_handler(_play_clink)
+	_pin_board.set_coins_container(_coins)
+	_setup_coin_multimesh()
+	_coins.child_entered_tree.connect(_on_coins_child_entered)
+	_coins.child_exiting_tree.connect(_on_coins_child_exiting)
 	_payout_area.body_entered.connect(_on_payout_area_body_entered)
 	_pin_board.bell_hit.connect(_on_bell_hit)
 	_pin_board.bonus_gate_triggered.connect(_on_bonus_gate_triggered)
@@ -187,6 +196,19 @@ func _process(delta: float) -> void:
 		if _save_debounce <= 0.0:
 			_save_dirty = false
 			save_game()
+
+	# Periodic out-of-bounds cleanup instead of per-coin _physics_process.
+	_oob_timer += delta
+	if _oob_timer >= 0.5:
+		_oob_timer = 0.0
+		for child in _coins.get_children():
+			if not (child is RigidBody3D):
+				continue
+			var p: Vector3 = (child as RigidBody3D).global_position
+			if p.y < -2.5 or absf(p.x) > 3.0 or p.z < -3.0 or p.z > 3.0:
+				child.queue_free()
+
+	_update_coin_multimesh()
 
 	# Smooth inertial scrolling for the Table Picker gallery.
 	if _picker_overlay.visible and not _picker_drag_active and absf(_picker_scroll_vel) > 12.0:
@@ -332,6 +354,7 @@ func launch(power: float) -> bool:
 	var resting: RigidBody3D = lane["resting_coin"]
 	if resting != null:
 		resting.sleeping = false
+		resting.continuous_cd = true
 		resting.linear_velocity = Vector3.ZERO
 		resting.angular_velocity = Vector3.ZERO
 		resting.global_transform = Transform3D(_pin_board.global_transform.basis, _pin_board.cup_position())
@@ -346,6 +369,7 @@ func launch(power: float) -> bool:
 		balance += 10
 		_show_toast("Fresh handful of coins!")
 	var coin := COIN_SCENE.instantiate() as RigidBody3D
+	coin.continuous_cd = true
 	_coins.add_child(coin)
 	coin.global_transform = Transform3D(_pin_board.global_transform.basis, _pin_board.cup_position())
 	coin.tree_exiting.connect(_on_coin_removed)
@@ -476,6 +500,59 @@ func _on_coin_drained(coin: RigidBody3D) -> void:
 
 func _on_coin_removed() -> void:
 	live_coins = maxi(0, live_coins - 1)
+
+
+func _setup_coin_multimesh() -> void:
+	var coin_mesh := CylinderMesh.new()
+	coin_mesh.top_radius = 0.045
+	coin_mesh.bottom_radius = 0.045
+	coin_mesh.height = 0.018
+	coin_mesh.radial_segments = 16
+	coin_mesh.rings = 1
+
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.metallic = 0.88
+	mat.roughness = 0.26
+
+	_coin_mm = MultiMesh.new()
+	_coin_mm.transform_format = MultiMesh.TRANSFORM_3D
+	_coin_mm.use_colors = true
+	_coin_mm.mesh = coin_mesh
+	_coin_mm.instance_count = 192
+	_coin_mm.visible_instance_count = 0
+
+	_coin_multimesh_node = MultiMeshInstance3D.new()
+	_coin_multimesh_node.name = "CoinMultiMesh"
+	_coin_multimesh_node.multimesh = _coin_mm
+	_coin_multimesh_node.material_override = mat
+	_coin_multimesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_coin_multimesh_node)
+
+
+func _on_coins_child_entered(node: Node) -> void:
+	if node is RigidBody3D and not bool(node.get("is_heavy_token")):
+		_standard_coins.append(node as RigidBody3D)
+
+
+func _on_coins_child_exiting(node: Node) -> void:
+	if node is RigidBody3D:
+		_standard_coins.erase(node as RigidBody3D)
+
+
+func _update_coin_multimesh() -> void:
+	if _coin_mm == null:
+		return
+	var count := _standard_coins.size()
+	if count > _coin_mm.instance_count:
+		_coin_mm.instance_count = int(ceili(float(count) / 64.0)) * 64
+	_coin_mm.visible_instance_count = count
+	for i in count:
+		var c := _standard_coins[i]
+		if not is_instance_valid(c):
+			continue
+		_coin_mm.set_instance_transform(i, c.global_transform)
+		_coin_mm.set_instance_color(i, c.coin_color)
 
 
 func _on_payout_area_body_entered(body: Node3D) -> void:

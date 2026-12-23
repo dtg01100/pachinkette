@@ -1,7 +1,7 @@
 extends RigidBody3D
-## A single arcade token (or heavy brass medallion). Applies a warm metallic
-## finish, triggers velocity-gated brass clinks on hard contacts, and cleans
-## itself up if it ever escapes the cabinet.
+## A single arcade token (or heavy brass medallion). Standard coins store a
+## warm metallic vertex color for instanced MultiMesh rendering in main.gd;
+## heavy tokens keep their own rimmed mesh. Triggers velocity-gated clinks.
 
 signal clinked(speed: float)
 
@@ -11,13 +11,17 @@ signal clinked(speed: float)
 
 const CLINK_SPEED_THRESHOLD: float = 0.55
 const CLINK_COOLDOWN_MS: int = 50
+const COIN_COLORS: Array[Color] = [
+	Color(0.95, 0.74, 0.28), # warm brass gold
+	Color(0.84, 0.48, 0.26), # burnished copper
+	Color(0.86, 0.84, 0.78), # champagne silver
+]
 
-static var _materials: Array[StandardMaterial3D] = []
 static var _heavy_material: StandardMaterial3D
 static var _last_clink_ms: int = 0
 static var _clink_handler: Callable = Callable()
 
-@onready var _mesh: MeshInstance3D = $Mesh
+var coin_color: Color = COIN_COLORS[0]
 
 
 ## Registers a shared clink callback (typically main.gd) for all coins so
@@ -28,20 +32,14 @@ static func set_clink_handler(handler: Callable) -> void:
 
 func _ready() -> void:
 	if is_heavy_token:
-		if _heavy_material == null:
-			_heavy_material = _create_heavy_material()
-		_mesh.material_override = _heavy_material
+		var mesh_node := get_node_or_null("Mesh") as MeshInstance3D
+		if mesh_node != null:
+			if _heavy_material == null:
+				_heavy_material = _create_heavy_material()
+			mesh_node.material_override = _heavy_material
 	else:
-		if _materials.is_empty():
-			_materials = _create_materials()
-		_mesh.material_override = _materials[randi() % _materials.size()]
+		coin_color = COIN_COLORS[randi() % COIN_COLORS.size()]
 	body_entered.connect(_on_body_entered)
-
-
-func _physics_process(_delta: float) -> void:
-	var p := global_position
-	if p.y < -2.5 or absf(p.x) > 3.0 or p.z < -3.0 or p.z > 3.0:
-		queue_free()
 
 
 func _on_body_entered(_body: Node) -> void:
@@ -55,22 +53,6 @@ func _on_body_entered(_body: Node) -> void:
 	clinked.emit(speed)
 	if _clink_handler.is_valid():
 		_clink_handler.call(speed)
-
-
-static func _create_materials() -> Array[StandardMaterial3D]:
-	var specs := [
-		[Color(0.95, 0.74, 0.28), 0.26], # warm brass gold
-		[Color(0.84, 0.48, 0.26), 0.28], # burnished copper
-		[Color(0.86, 0.84, 0.78), 0.25], # champagne silver
-	]
-	var mats: Array[StandardMaterial3D] = []
-	for spec in specs:
-		var m := StandardMaterial3D.new()
-		m.albedo_color = spec[0]
-		m.metallic = 0.88
-		m.roughness = spec[1]
-		mats.append(m)
-	return mats
 
 
 static func _create_heavy_material() -> StandardMaterial3D:

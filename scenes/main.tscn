@@ -233,6 +233,8 @@ transform = Transform3D(0.92, 0.30, -0.25, 0, 0.64, 0.77, 0.39, -0.71, 0.59, 0, 
 light_color = Color(1, 0.93, 0.82, 1)
 light_energy = 1.25
 shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 10.0
 
 [node name="BoardLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.35)

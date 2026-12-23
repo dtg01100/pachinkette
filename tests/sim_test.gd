@@ -11,7 +11,8 @@ const PICKER_CHECK_FRAME := SIM_FRAMES + 2
 const SPAM_END_FRAME := PICKER_CHECK_FRAME + 180
 const SETTLE_END_FRAME := SPAM_END_FRAME + 180
 const PLUNGER_CHECK_FRAME := SETTLE_END_FRAME + 25
-const DRAIN_START_FRAME := PLUNGER_CHECK_FRAME + 20
+const SHELF_ISO_FRAME := PLUNGER_CHECK_FRAME + 45
+const DRAIN_START_FRAME := SHELF_ISO_FRAME + 15
 const DRAIN_TEST_END_FRAME := DRAIN_START_FRAME + 240
 
 var _main: Node3D
@@ -144,6 +145,9 @@ func _process(_delta: float) -> bool:
 		return false
 	if _frames == PLUNGER_CHECK_FRAME:
 		_finish_plunger_backstop_test()
+		return false
+	if _frames == SHELF_ISO_FRAME:
+		_check_shelf_does_not_block_launch()
 		return false
 	if _frames == DRAIN_START_FRAME:
 		_drain_test_active = true
@@ -637,6 +641,42 @@ func _finish_plunger_backstop_test() -> void:
 		_failed = true
 	else:
 		print("plunger backstop verified: stop_z=%.3f behind_plunger=0 refired=%s" % [stop_z, _plunger_test_fired])
+
+
+func _check_shelf_does_not_block_launch() -> void:
+	var pb: Node3D = _main.get_node("PinBoard")
+	var coin_scene: PackedScene = load("res://scenes/coin.tscn")
+	var shelf_pts := [
+		Vector3(0.84, 0.105, -0.35),
+		Vector3(0.86, 0.105, -0.28),
+		Vector3(0.88, 0.105, -0.20),
+	]
+	for sp in shelf_pts:
+		var c := coin_scene.instantiate() as RigidBody3D
+		c.position = sp
+		_main.get_node("Coins").add_child(c)
+		c.tree_exiting.connect(_main._on_coin_removed)
+	_main.live_coins = _main.get_node("Coins").get_child_count()
+	var lane: Dictionary = pb.inspect_launch_lane()
+	var busy := bool(lane["busy"])
+	var resting: Variant = lane["resting_coin"]
+	if busy or resting != null:
+		printerr("FAIL: right-edge pusher-shelf coins polluted launch lane (busy=%s resting=%s)" % [busy, resting])
+		_failed = true
+	var before_live: int = _main.live_coins
+	_main._launch_cooldown = 0.0
+	var launched: bool = _main.launch(0.5)
+	var inc_ok: bool = launched and int(_main.live_coins) == before_live + 1
+	if not inc_ok:
+		printerr("FAIL: launch with crowded right shelf failed to spawn new coin (launched=%s before=%d after=%d)" % [launched, before_live, _main.live_coins])
+		_failed = true
+	var mmi: MultiMeshInstance3D = _main.get_node_or_null("CoinMultiMesh")
+	var mm_vis: int = mmi.multimesh.visible_instance_count if (mmi != null and mmi.multimesh != null) else 0
+	if mm_vis <= 0:
+		printerr("FAIL: CoinMultiMesh has no visible instances (%d)" % mm_vis)
+		_failed = true
+	if not busy and resting == null and inc_ok and mm_vis > 0:
+		print("shelf launch isolation verified: lane_busy=false resting=null live_incremented=true multimesh_vis=%d" % mm_vis)
 
 
 func _check_max_power_drains() -> void:

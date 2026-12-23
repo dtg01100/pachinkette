@@ -10,14 +10,14 @@ bounce = 0.10
 top_radius = 0.072
 bottom_radius = 0.072
 height = 0.026
-radial_segments = 28
+radial_segments = 18
 rings = 1
 
 [sub_resource type="TorusMesh" id="TorusMesh_rim"]
 inner_radius = 0.050
 outer_radius = 0.062
-rings = 24
-ring_segments = 8
+rings = 14
+ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="Mat_rim"]
 albedo_color = Color(0.76, 0.50, 0.14, 1)
@@ -35,7 +35,7 @@ mass = 0.11
 physics_material_override = SubResource("PhysicsMaterial_token")
 contact_monitor = true
 max_contacts_reported = 1
-continuous_cd = true
+continuous_cd = false
 linear_damp = 0.08
 angular_damp = 0.45
 script = ExtResource("1_coin")

@@ -8,6 +8,7 @@ extends Node3D
 signal bell_hit(ring_count: int, triggered_shower: bool)
 signal bonus_gate_triggered(world_x: float)
 signal coin_drained(coin: RigidBody3D)
+signal coin_gilded(coin: RigidBody3D)
 
 @export var board_width: float = 1.90
 @export var board_length: float = 1.56
@@ -96,6 +97,10 @@ var _drain_flash: float = 0.0
 var _drain_mat: StandardMaterial3D
 var _drained_ids: Dictionary = {}
 
+var _edge_flash: float = 0.0
+var _edge_mat: StandardMaterial3D
+var _gilded_ids: Dictionary = {}
+
 var _stall_timers: Dictionary = {}
 var _coins_container: Node3D
 var _prune_timer: float = 0.0
@@ -150,6 +155,12 @@ func _process(delta: float) -> void:
 		_drain_flash = maxf(0.0, _drain_flash - delta * 2.5)
 		if _drain_mat:
 			_drain_mat.emission_energy_multiplier = 0.55 + _drain_flash * 2.2
+
+	# Animate adjacent Edge Bonus (×2 gilded coin) strip flash.
+	if _edge_flash > 0.0:
+		_edge_flash = maxf(0.0, _edge_flash - delta * 2.5)
+		if _edge_mat:
+			_edge_mat.emission_energy_multiplier = 0.55 + _edge_flash * 2.4
 
 
 func _physics_process(delta: float) -> void:
@@ -477,8 +488,9 @@ func render_layout_thumbnail(state: Dictionary) -> ImageTexture:
 	_thumb_line(img, to_px.call(Vector2(0.95, 0.685)), to_px.call(Vector2(1.01, 0.685)), brass, 2)
 	_thumb_disc(img, to_px.call(Vector2(1.00, 0.74)), 3.2, brass)
 
-	# Bottom-left OUT drain pocket.
+	# Bottom-left OUT drain pocket + adjacent amber ×2 Edge Bonus graze strip.
 	_thumb_rect(img, to_px.call(Vector2(-0.815, 0.675)), Vector2(21.0, 15.0), crimson)
+	_thumb_rect(img, to_px.call(Vector2(-0.50, 0.675)), Vector2(24.0, 15.0), amber)
 	_thumb_line(img, to_px.call(Vector2(-0.675, 0.58)), to_px.call(Vector2(-0.675, 0.77)), dark_brass, 2)
 	_thumb_line(img, to_px.call(Vector2(-0.95, 0.77)), to_px.call(Vector2(-0.675, 0.77)), dark_brass, 2)
 
@@ -676,6 +688,7 @@ func reset_toys() -> void:
 	_bell_cooldowns.clear()
 	_gate_cooldowns.clear()
 	_drained_ids.clear()
+	_gilded_ids.clear()
 	_stall_timers.clear()
 	_update_bell_bulbs()
 
@@ -978,7 +991,61 @@ func _build_drain_pocket() -> void:
 	area.body_entered.connect(_on_drain_body_entered)
 	pocket.add_child(area)
 
+	# Glowing "Edge Bonus" (×2) strip right beside the OUT divider: coins that
+	# graze past OUT turn gilded and pay double (stacking with the tray chute).
+	_edge_mat = StandardMaterial3D.new()
+	_edge_mat.albedo_color = Color(0.82, 0.56, 0.14)
+	_edge_mat.emission_enabled = true
+	_edge_mat.emission = Color(1.0, 0.76, 0.22)
+	_edge_mat.emission_energy_multiplier = 0.55
+	_edge_mat.metallic = 0.65
+	_edge_mat.roughness = 0.26
+
+	var edge_pad := MeshInstance3D.new()
+	var edge_box := BoxMesh.new()
+	edge_box.size = Vector3(0.30, 0.004, 0.175)
+	edge_pad.mesh = edge_box
+	edge_pad.material_override = _edge_mat
+	edge_pad.position = Vector3(-0.50, 0.002, 0.675)
+	edge_pad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pocket.add_child(edge_pad)
+
+	var edge_label := Label3D.new()
+	edge_label.text = "×2"
+	edge_label.modulate = Color(1.0, 0.94, 0.62)
+	edge_label.outline_modulate = Color(0.24, 0.13, 0.03, 0.95)
+	edge_label.font_size = 34
+	edge_label.outline_size = 6
+	edge_label.pixel_size = 0.0022
+	edge_label.position = Vector3(-0.50, 0.008, 0.675)
+	edge_label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	pocket.add_child(edge_label)
+
+	var edge_area := Area3D.new()
+	edge_area.name = "EdgeBonusArea"
+	edge_area.position = Vector3(-0.50, y, 0.68)
+	var edge_shape := CollisionShape3D.new()
+	var edge_trig := BoxShape3D.new()
+	edge_trig.size = Vector3(0.31, h + 0.02, 0.17)
+	edge_shape.shape = edge_trig
+	edge_area.add_child(edge_shape)
+	edge_area.body_entered.connect(_on_edge_bonus_body_entered)
+	pocket.add_child(edge_area)
+
 	add_child(pocket)
+
+
+func _on_edge_bonus_body_entered(body: Node3D) -> void:
+	if not (body is RigidBody3D) or not body.is_in_group("coins"):
+		return
+	if bool(body.get("is_heavy_token")) or bool(body.get("gilded")):
+		return
+	var id := body.get_instance_id()
+	if _gilded_ids.has(id):
+		return
+	_gilded_ids[id] = _time
+	_edge_flash = 1.0
+	coin_gilded.emit(body as RigidBody3D)
 
 
 func _on_drain_body_entered(body: Node3D) -> void:
@@ -2085,7 +2152,7 @@ func _damp_exit_chute_and_check_stalls(delta: float) -> void:
 
 
 func _prune_cooldowns() -> void:
-	for dict in [_bell_cooldowns, _gate_cooldowns, _drained_ids]:
+	for dict in [_bell_cooldowns, _gate_cooldowns, _drained_ids, _gilded_ids]:
 		var stale: Array = []
 		for id in dict:
 			if _time - float(dict[id]) > 2.0:

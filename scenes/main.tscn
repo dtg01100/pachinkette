@@ -51,6 +51,27 @@ emission_enabled = true
 emission = Color(1, 0.68, 0.18, 1)
 emission_energy_multiplier = 0.9
 
+[sub_resource type="StandardMaterial3D" id="Mat_tray_pad_3x"]
+albedo_color = Color(0.76, 0.5, 0.16, 1)
+metallic = 0.5
+roughness = 0.34
+emission_enabled = true
+emission = Color(0.85, 0.52, 0.12, 1)
+emission_energy_multiplier = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Mat_tray_pad_2x"]
+albedo_color = Color(0.5, 0.32, 0.13, 1)
+metallic = 0.45
+roughness = 0.42
+emission_enabled = true
+emission = Color(0.55, 0.34, 0.1, 1)
+emission_energy_multiplier = 0.14
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark_brass"]
+albedo_color = Color(0.56, 0.4, 0.18, 1)
+metallic = 0.8
+roughness = 0.36
+
 [sub_resource type="StandardMaterial3D" id="Mat_glass"]
 transparency = 1
 albedo_color = Color(1, 0.95, 0.86, 0.09)
@@ -120,10 +141,10 @@ size = Vector3(0.025, 0.22, 0.58)
 size = Vector3(0.025, 0.22, 0.58)
 
 [sub_resource type="BoxMesh" id="Mesh_jackpot_pad"]
-size = Vector3(0.415, 0.012, 0.56)
+size = Vector3(0.455, 0.012, 0.56)
 
 [sub_resource type="BoxMesh" id="Mesh_plaque"]
-size = Vector3(0.44, 0.16, 0.024)
+size = Vector3(0.38, 0.16, 0.024)
 
 [sub_resource type="BoxShape3D" id="Shape_payout"]
 size = Vector3(1.88, 0.34, 0.6)
@@ -243,7 +264,7 @@ light_energy = 0.6
 omni_range = 3.0
 
 [node name="JackpotLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 1.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.735, -0.1, 1.05)
 light_color = Color(1, 0.78, 0.32, 1)
 light_energy = 0.7
 omni_range = 1.2
@@ -371,42 +392,109 @@ mesh = SubResource("Mesh_tray_side")
 [node name="Shape" type="CollisionShape3D" parent="TraySideRight"]
 shape = SubResource("Shape_tray_side")
 
-[node name="JackpotDividerLeft" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, -0.26, 1.07)
+[node name="TrayDividerLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, -0.26, 1.07)
 
-[node name="Mesh" type="MeshInstance3D" parent="JackpotDividerLeft"]
+[node name="Mesh" type="MeshInstance3D" parent="TrayDividerLeft"]
 material_override = SubResource("Mat_brass")
+cast_shadow = 0
 mesh = SubResource("Mesh_divider")
 
-[node name="Shape" type="CollisionShape3D" parent="JackpotDividerLeft"]
+[node name="Shape" type="CollisionShape3D" parent="TrayDividerLeft"]
 shape = SubResource("Shape_divider")
 
-[node name="JackpotDividerRight" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, -0.26, 1.07)
+[node name="TrayDividerCenter" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 1.07)
 
-[node name="Mesh" type="MeshInstance3D" parent="JackpotDividerRight"]
+[node name="Mesh" type="MeshInstance3D" parent="TrayDividerCenter"]
 material_override = SubResource("Mat_brass")
+cast_shadow = 0
 mesh = SubResource("Mesh_divider")
 
-[node name="Shape" type="CollisionShape3D" parent="JackpotDividerRight"]
+[node name="Shape" type="CollisionShape3D" parent="TrayDividerCenter"]
+shape = SubResource("Shape_divider")
+
+[node name="TrayDividerRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, -0.26, 1.07)
+
+[node name="Mesh" type="MeshInstance3D" parent="TrayDividerRight"]
+material_override = SubResource("Mat_brass")
+cast_shadow = 0
+mesh = SubResource("Mesh_divider")
+
+[node name="Shape" type="CollisionShape3D" parent="TrayDividerRight"]
 shape = SubResource("Shape_divider")
 
 [node name="JackpotPad" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.364, 1.06)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.735, -0.364, 1.06)
 material_override = SubResource("Mat_jackpot_pad")
 cast_shadow = 0
 mesh = SubResource("Mesh_jackpot_pad")
 
-[node name="JackpotPlaque" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 1.408)
+[node name="TrayPad3x" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.245, -0.364, 1.06)
+material_override = SubResource("Mat_tray_pad_3x")
+cast_shadow = 0
+mesh = SubResource("Mesh_jackpot_pad")
+
+[node name="TrayPad2x" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, -0.364, 1.06)
+material_override = SubResource("Mat_tray_pad_2x")
+cast_shadow = 0
+mesh = SubResource("Mesh_jackpot_pad")
+
+[node name="Plaque5x" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.735, -0.2, 1.408)
 material_override = SubResource("Mat_brass")
 mesh = SubResource("Mesh_plaque")
 
-[node name="JackpotLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 1.425)
+[node name="Label5x" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.735, -0.2, 1.425)
 modulate = Color(0.22, 0.11, 0.04, 1)
 outline_modulate = Color(1, 0.85, 0.4, 0.8)
 text = "×5"
+font_size = 44
+outline_size = 6
+pixel_size = 0.0028
+
+[node name="Plaque3x" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.245, -0.2, 1.408)
+material_override = SubResource("Mat_brass")
+mesh = SubResource("Mesh_plaque")
+
+[node name="Label3x" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.245, -0.2, 1.425)
+modulate = Color(0.22, 0.11, 0.04, 1)
+outline_modulate = Color(1, 0.85, 0.4, 0.8)
+text = "×3"
+font_size = 44
+outline_size = 6
+pixel_size = 0.0028
+
+[node name="Plaque2x" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, -0.2, 1.408)
+material_override = SubResource("Mat_brass")
+mesh = SubResource("Mesh_plaque")
+
+[node name="Label2x" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, -0.2, 1.425)
+modulate = Color(0.22, 0.11, 0.04, 1)
+outline_modulate = Color(1, 0.85, 0.4, 0.8)
+text = "×2"
+font_size = 44
+outline_size = 6
+pixel_size = 0.0028
+
+[node name="Plaque1x" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.735, -0.2, 1.408)
+material_override = SubResource("Mat_dark_brass")
+mesh = SubResource("Mesh_plaque")
+
+[node name="Label1x" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.735, -0.2, 1.425)
+modulate = Color(0.95, 0.84, 0.56, 1)
+outline_modulate = Color(0.18, 0.1, 0.04, 0.85)
+text = "×1"
 font_size = 44
 outline_size = 6
 pixel_size = 0.0028

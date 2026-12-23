@@ -11,6 +11,7 @@ signal clinked(speed: float)
 
 const CLINK_SPEED_THRESHOLD: float = 0.55
 const CLINK_COOLDOWN_MS: int = 50
+const GILDED_COLOR: Color = Color(1.38, 1.15, 0.42)
 const COIN_COLORS: Array[Color] = [
 	Color(0.95, 0.74, 0.28), # warm brass gold
 	Color(0.84, 0.48, 0.26), # burnished copper
@@ -22,6 +23,19 @@ static var _last_clink_ms: int = 0
 static var _clink_handler: Callable = Callable()
 
 var coin_color: Color = COIN_COLORS[0]
+var gilded: bool = false
+var bonus_multiplier: int = 1
+
+
+## Upgrades a standard coin into a glowing gilded coin (×2 payout, stacking
+## with the tray chute multiplier). Returns false if heavy or already gilded.
+func make_gilded() -> bool:
+	if is_heavy_token or gilded:
+		return false
+	gilded = true
+	bonus_multiplier = 2
+	coin_color = GILDED_COLOR
+	return true
 
 
 ## Registers a shared clink callback (typically main.gd) for all coins so

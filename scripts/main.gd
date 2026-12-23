@@ -10,7 +10,6 @@ const ZEN_REGEN_INTERVAL: float = 2.5
 const MAX_TABLES: int = 12
 const SAVE_VERSION: int = 2
 const SAVE_DEBOUNCE: float = 2.0
-const JACKPOT_HALF_WIDTH: float = 0.22
 const CHARGE_TIME: float = 0.85
 const MIN_IMPULSE: float = 0.155
 const MAX_IMPULSE: float = 0.244
@@ -104,6 +103,7 @@ func _ready() -> void:
 	_pin_board.bell_hit.connect(_on_bell_hit)
 	_pin_board.bonus_gate_triggered.connect(_on_bonus_gate_triggered)
 	_pin_board.coin_drained.connect(_on_coin_drained)
+	_pin_board.coin_gilded.connect(_on_coin_gilded)
 	_reset_button.pressed.connect(_restart)
 	_prev_table_button.pressed.connect(prev_table)
 	_next_table_button.pressed.connect(next_table)
@@ -498,6 +498,29 @@ func _on_coin_drained(coin: RigidBody3D) -> void:
 	_update_hud()
 
 
+func _on_coin_gilded(coin: RigidBody3D) -> void:
+	if not is_instance_valid(coin) or coin.is_queued_for_deletion():
+		return
+	if not coin.make_gilded():
+		return
+	_bell_sound.pitch_scale = 1.38
+	_bell_sound.play()
+	Input.vibrate_handheld(14)
+	_show_toast("Edge Graze! Gilded ×2")
+	_mark_dirty()
+
+
+## Returns the escalating tray payout multiplier (risky left ×5 down to safe right ×1).
+func get_tray_multiplier(world_x: float) -> int:
+	if world_x < -0.49:
+		return 5
+	elif world_x < 0.0:
+		return 3
+	elif world_x < 0.49:
+		return 2
+	return 1
+
+
 func _on_coin_removed() -> void:
 	live_coins = maxi(0, live_coins - 1)
 
@@ -558,26 +581,42 @@ func _update_coin_multimesh() -> void:
 func _on_payout_area_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("coins"):
 		return
-	var is_jackpot := absf(body.global_position.x) <= JACKPOT_HALF_WIDTH
+	var tray_mult := get_tray_multiplier(body.global_position.x)
 	var is_heavy := bool(body.get("is_heavy_token"))
+	var is_gilded := bool(body.get("gilded"))
 	var base_val := int(body.get("payout_value")) if body.get("payout_value") != null else 1
-	var jp_val := int(body.get("jackpot_value")) if body.get("jackpot_value") != null else 5
-	var value := jp_val if is_jackpot else base_val
+	var coin_mult := int(body.get("bonus_multiplier")) if body.get("bonus_multiplier") != null else 1
+	var value := base_val * coin_mult * tray_mult
 	var fx_pos := body.global_position
 
-	if is_jackpot:
+	if tray_mult >= 5:
 		_jackpot_sound.pitch_scale = 1.0
 		_jackpot_sound.play()
 		_jackpot_light_boost = 1.0
 		_spawn_sparkle_burst(Vector3(fx_pos.x, -0.18, 1.02))
 		Input.vibrate_handheld(55)
-		_show_toast("Jackpot! +%d" % value)
+		if is_gilded:
+			_show_toast("Gilded Jackpot! +%d" % value)
+		elif is_heavy:
+			_show_toast("Mega Token! +%d" % value)
+		else:
+			_show_toast("Jackpot ×5! +%d" % value)
+	elif tray_mult == 3:
+		_payout_sound.pitch_scale = 1.12
+		_payout_sound.play()
+		Input.vibrate_handheld(18)
+		if is_gilded:
+			_show_toast("Gilded ×3! +%d" % value)
+		elif is_heavy:
+			_show_toast("Brass Token ×3! +%d" % value)
 	else:
-		_payout_sound.pitch_scale = randf_range(0.94, 1.06)
+		_payout_sound.pitch_scale = 1.03 if tray_mult == 2 else 0.94
 		_payout_sound.play()
 		Input.vibrate_handheld(10)
-		if is_heavy:
-			_show_toast("Brass Token! +%d" % value)
+		if is_gilded:
+			_show_toast("Gilded ×%d! +%d" % [tray_mult, value])
+		elif is_heavy:
+			_show_toast("Brass Token ×%d! +%d" % [tray_mult, value])
 
 	payout += value
 	table_payout += value
@@ -625,13 +664,16 @@ func _snapshot_live_table(refund_midflight_live: bool) -> Dictionary:
 			continue
 		if p.y < -0.05 or p.z > 0.80:
 			continue
-		coin_list.append({
+		var entry := {
 			"x": snappedf(p.x, 0.0005),
 			"y": snappedf(p.y, 0.0005),
 			"z": snappedf(p.z, 0.0005),
 			"ry": snappedf(child.rotation.y, 0.005),
 			"heavy": bool(child.get("is_heavy_token")),
-		})
+		}
+		if bool(child.get("gilded")):
+			entry["gilded"] = true
+		coin_list.append(entry)
 
 	if refund_midflight_live:
 		balance += midflight_refund
@@ -683,6 +725,8 @@ func _apply_table_state(table: Dictionary) -> void:
 			)
 			coin.rotation = Vector3(0.0, float(d.get("ry", 0.0)), 0.0)
 			_coins.add_child(coin)
+			if bool(d.get("gilded", false)) and coin.has_method("make_gilded"):
+				coin.make_gilded()
 			coin.tree_exiting.connect(_on_coin_removed)
 			live_coins += 1
 	else:

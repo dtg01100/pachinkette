@@ -148,6 +148,7 @@ func _process(_delta: float) -> bool:
 		return false
 	if _frames == SHELF_ISO_FRAME:
 		_check_shelf_does_not_block_launch()
+		_check_risk_reward_multipliers()
 		return false
 	if _frames == DRAIN_START_FRAME:
 		_drain_test_active = true
@@ -332,7 +333,7 @@ func _check_save_and_reload() -> void:
 			t1_saved += 1
 			if bool(child.get("is_heavy_token")):
 				t1_heavy += 1
-	# Guarantee at least one heavy token is on Table 1.
+	# Guarantee at least one heavy token and one gilded standard coin on Table 1.
 	if t1_heavy == 0:
 		var heavy_scene: PackedScene = load("res://scenes/heavy_token.tscn")
 		var tok := heavy_scene.instantiate() as RigidBody3D
@@ -340,6 +341,16 @@ func _check_save_and_reload() -> void:
 		coins_node.add_child(tok)
 		t1_saved += 1
 		t1_heavy += 1
+	var t1_gilded := 0
+	for c in coins_node.get_children():
+		if bool(c.get("gilded")):
+			t1_gilded += 1
+	if t1_gilded == 0:
+		for c in coins_node.get_children():
+			if not bool(c.get("is_heavy_token")) and c.global_position.y <= 0.34 and c.global_position.z <= 0.80:
+				c.make_gilded()
+				t1_gilded = 1
+				break
 
 	var t1_total_payout: int = _main.payout
 	var t1_table_payout: int = _main.table_payout
@@ -428,11 +439,14 @@ func _check_save_and_reload() -> void:
 			_failed = true
 		var fresh_t1_coins := fresh.get_node("Coins")
 		var fresh_t1_heavy := 0
+		var fresh_t1_gilded := 0
 		for c in fresh_t1_coins.get_children():
 			if bool(c.get("is_heavy_token")):
 				fresh_t1_heavy += 1
-		if fresh_t1_coins.get_child_count() != t1_saved or fresh_t1_heavy != t1_heavy:
-			printerr("FAIL: table 0 coins mismatch after reload (got=%d/%d expected=%d/%d)" % [fresh_t1_coins.get_child_count(), fresh_t1_heavy, t1_saved, t1_heavy])
+			if bool(c.get("gilded")) and int(c.get("bonus_multiplier")) == 2:
+				fresh_t1_gilded += 1
+		if fresh_t1_coins.get_child_count() != t1_saved or fresh_t1_heavy != t1_heavy or fresh_t1_gilded < t1_gilded:
+			printerr("FAIL: table 0 coins mismatch after reload (got=%d/%d/gilded=%d expected=%d/%d/gilded=%d)" % [fresh_t1_coins.get_child_count(), fresh_t1_heavy, fresh_t1_gilded, t1_saved, t1_heavy, t1_gilded])
 			_failed = true
 
 		# Switch the reloaded instance to Table 2 and verify its independent state.
@@ -677,6 +691,38 @@ func _check_shelf_does_not_block_launch() -> void:
 		_failed = true
 	if not busy and resting == null and inc_ok and mm_vis > 0:
 		print("shelf launch isolation verified: lane_busy=false resting=null live_incremented=true multimesh_vis=%d" % mm_vis)
+
+
+func _check_risk_reward_multipliers() -> void:
+	var ok := true
+	if _main.get_tray_multiplier(-0.75) != 5 \
+			or _main.get_tray_multiplier(-0.25) != 3 \
+			or _main.get_tray_multiplier(0.25) != 2 \
+			or _main.get_tray_multiplier(0.75) != 1:
+		printerr("FAIL: tray multiplier gradient mismatch")
+		_failed = true
+		ok = false
+	if not _main.has_node("PinBoard/DrainPocket/EdgeBonusArea"):
+		printerr("FAIL: missing PinBoard/DrainPocket/EdgeBonusArea")
+		_failed = true
+		ok = false
+	var coin_scene: PackedScene = load("res://scenes/coin.tscn")
+	var test_coin := coin_scene.instantiate() as RigidBody3D
+	test_coin.position = Vector3(-0.735, -0.20, 1.05)
+	_main.get_node("Coins").add_child(test_coin)
+	if not test_coin.make_gilded() or not bool(test_coin.get("gilded")) or int(test_coin.get("bonus_multiplier")) != 2:
+		printerr("FAIL: make_gilded() did not apply gilded x2 state")
+		_failed = true
+		ok = false
+	var payout_before: int = int(_main.payout)
+	_main._on_payout_area_body_entered(test_coin)
+	var delta_pay: int = int(_main.payout) - payout_before
+	if delta_pay != 10:
+		printerr("FAIL: gilded coin in x5 chute paid %d (expected 10)" % delta_pay)
+		_failed = true
+		ok = false
+	if ok:
+		print("risk-reward multipliers verified: tray=(x5|x3|x2|x1) edge_bonus=present gilded_x5=+10")
 
 
 func _check_max_power_drains() -> void:

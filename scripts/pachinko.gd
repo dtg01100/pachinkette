@@ -488,11 +488,11 @@ func render_layout_thumbnail(state: Dictionary) -> ImageTexture:
 	_thumb_line(img, to_px.call(Vector2(0.95, 0.685)), to_px.call(Vector2(1.01, 0.685)), brass, 2)
 	_thumb_disc(img, to_px.call(Vector2(1.00, 0.74)), 3.2, brass)
 
-	# Bottom-left OUT drain pocket + adjacent amber ×2 Edge Bonus graze strip.
-	_thumb_rect(img, to_px.call(Vector2(-0.815, 0.675)), Vector2(21.0, 15.0), crimson)
-	_thumb_rect(img, to_px.call(Vector2(-0.50, 0.675)), Vector2(24.0, 15.0), amber)
-	_thumb_line(img, to_px.call(Vector2(-0.675, 0.58)), to_px.call(Vector2(-0.675, 0.77)), dark_brass, 2)
-	_thumb_line(img, to_px.call(Vector2(-0.95, 0.77)), to_px.call(Vector2(-0.675, 0.77)), dark_brass, 2)
+	# Bottom-left OUT drain pocket ([-0.95, -0.73]) + narrow ×2 Edge Bonus strip ([-0.72, -0.54]).
+	_thumb_rect(img, to_px.call(Vector2(-0.84, 0.675)), Vector2(18.0, 15.0), crimson)
+	_thumb_rect(img, to_px.call(Vector2(-0.63, 0.675)), Vector2(15.0, 15.0), amber)
+	_thumb_line(img, to_px.call(Vector2(-0.73, 0.58)), to_px.call(Vector2(-0.73, 0.77)), dark_brass, 2)
+	_thumb_line(img, to_px.call(Vector2(-0.95, 0.77)), to_px.call(Vector2(-0.73, 0.77)), dark_brass, 2)
 
 	# Brass pins.
 	for pin_p in plan["pins"]:
@@ -937,10 +937,10 @@ func _build_drain_pocket() -> void:
 
 	var h := rail_height
 	var y := h * 0.5
-	# Right divider separating the drain pocket (x in [-0.95, -0.675]) from the pusher drop.
-	_add_rail(pocket, Vector3(-0.675, y, 0.68), Vector3(0.018, h, 0.20), _dark_brass_mat)
+	# Right divider separating the drain pocket (x in [-0.95, -0.73], 0.22 m wide) from the pusher drop.
+	_add_rail(pocket, Vector3(-0.73, y, 0.68), Vector3(0.018, h, 0.20), _dark_brass_mat)
 	# Bottom seal so coins that enter the out pocket never spill onto the pusher.
-	_add_rail(pocket, Vector3(-0.815, y, 0.77), Vector3(0.29, h, 0.03), _dark_brass_mat)
+	_add_rail(pocket, Vector3(-0.84, y, 0.77), Vector3(0.23, h, 0.03), _dark_brass_mat)
 
 	_drain_mat = StandardMaterial3D.new()
 	_drain_mat.albedo_color = Color(0.18, 0.05, 0.05)
@@ -951,10 +951,10 @@ func _build_drain_pocket() -> void:
 
 	var pad := MeshInstance3D.new()
 	var pad_box := BoxMesh.new()
-	pad_box.size = Vector3(0.25, 0.004, 0.18)
+	pad_box.size = Vector3(0.20, 0.004, 0.18)
 	pad.mesh = pad_box
 	pad.material_override = _drain_mat
-	pad.position = Vector3(-0.815, 0.002, 0.675)
+	pad.position = Vector3(-0.84, 0.002, 0.675)
 	pad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pocket.add_child(pad)
 
@@ -962,10 +962,10 @@ func _build_drain_pocket() -> void:
 	for i in 3:
 		var bar := MeshInstance3D.new()
 		var bar_box := BoxMesh.new()
-		bar_box.size = Vector3(0.24, 0.005, 0.008)
+		bar_box.size = Vector3(0.19, 0.005, 0.008)
 		bar.mesh = bar_box
 		bar.material_override = _dark_brass_mat
-		bar.position = Vector3(-0.815, 0.005, 0.625 + float(i) * 0.05)
+		bar.position = Vector3(-0.84, 0.005, 0.625 + float(i) * 0.05)
 		bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pocket.add_child(bar)
 
@@ -973,26 +973,26 @@ func _build_drain_pocket() -> void:
 	label.text = "OUT"
 	label.modulate = Color(1.0, 0.76, 0.45)
 	label.outline_modulate = Color(0.18, 0.04, 0.04, 0.95)
-	label.font_size = 34
+	label.font_size = 32
 	label.outline_size = 6
 	label.pixel_size = 0.0022
-	label.position = Vector3(-0.815, 0.008, 0.675)
+	label.position = Vector3(-0.84, 0.008, 0.675)
 	label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	pocket.add_child(label)
 
 	var area := Area3D.new()
 	area.name = "DrainArea"
-	area.position = Vector3(-0.815, y, 0.68)
+	area.position = Vector3(-0.84, y, 0.68)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.24, h + 0.02, 0.17)
+	box.size = Vector3(0.195, h + 0.02, 0.17)
 	shape.shape = box
 	area.add_child(shape)
 	area.body_entered.connect(_on_drain_body_entered)
 	pocket.add_child(area)
 
-	# Glowing "Edge Bonus" (×2) strip right beside the OUT divider: coins that
-	# graze past OUT turn gilded and pay double (stacking with the tray chute).
+	# Glowing "Edge Bonus" (×2) needle-thread strip (x in [-0.72, -0.54], 0.18 m wide)
+	# right beside the OUT divider: coins that thread past OUT turn gilded (×2).
 	_edge_mat = StandardMaterial3D.new()
 	_edge_mat.albedo_color = Color(0.82, 0.56, 0.14)
 	_edge_mat.emission_enabled = true
@@ -1003,10 +1003,10 @@ func _build_drain_pocket() -> void:
 
 	var edge_pad := MeshInstance3D.new()
 	var edge_box := BoxMesh.new()
-	edge_box.size = Vector3(0.30, 0.004, 0.175)
+	edge_box.size = Vector3(0.17, 0.004, 0.175)
 	edge_pad.mesh = edge_box
 	edge_pad.material_override = _edge_mat
-	edge_pad.position = Vector3(-0.50, 0.002, 0.675)
+	edge_pad.position = Vector3(-0.63, 0.002, 0.675)
 	edge_pad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pocket.add_child(edge_pad)
 
@@ -1014,19 +1014,19 @@ func _build_drain_pocket() -> void:
 	edge_label.text = "×2"
 	edge_label.modulate = Color(0.20, 0.10, 0.03)
 	edge_label.outline_modulate = Color(1.0, 0.88, 0.45, 0.9)
-	edge_label.font_size = 34
+	edge_label.font_size = 32
 	edge_label.outline_size = 7
 	edge_label.pixel_size = 0.0022
-	edge_label.position = Vector3(-0.50, 0.008, 0.675)
+	edge_label.position = Vector3(-0.63, 0.008, 0.675)
 	edge_label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	pocket.add_child(edge_label)
 
 	var edge_area := Area3D.new()
 	edge_area.name = "EdgeBonusArea"
-	edge_area.position = Vector3(-0.50, y, 0.68)
+	edge_area.position = Vector3(-0.63, y, 0.68)
 	var edge_shape := CollisionShape3D.new()
 	var edge_trig := BoxShape3D.new()
-	edge_trig.size = Vector3(0.31, h + 0.02, 0.17)
+	edge_trig.size = Vector3(0.175, h + 0.02, 0.17)
 	edge_shape.shape = edge_trig
 	edge_area.add_child(edge_shape)
 	edge_area.body_entered.connect(_on_edge_bonus_body_entered)

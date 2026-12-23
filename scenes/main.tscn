@@ -81,13 +81,13 @@ size = Vector3(1.86, 0.09, 0.98)
 size = Vector3(1.9, 0.16, 0.06)
 
 [sub_resource type="BoxShape3D" id="Shape_upper_back"]
-size = Vector3(1.9, 0.16, 0.06)
+size = Vector3(1.9, 0.16, 0.2)
 
 [sub_resource type="BoxMesh" id="Mesh_wall_side"]
 size = Vector3(0.04, 0.42, 1.72)
 
 [sub_resource type="BoxShape3D" id="Shape_wall_side"]
-size = Vector3(0.04, 0.42, 1.72)
+size = Vector3(0.24, 0.42, 1.72)
 
 [sub_resource type="BoxMesh" id="Mesh_pillar"]
 size = Vector3(0.07, 0.2, 1.78)
@@ -289,6 +289,7 @@ material_override = SubResource("Mat_walnut")
 mesh = SubResource("Mesh_upper_back")
 
 [node name="Shape" type="CollisionShape3D" parent="UpperBackWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07)
 shape = SubResource("Shape_upper_back")
 
 [node name="SideWallLeft" type="StaticBody3D" parent="." unique_id=2137296887]
@@ -300,6 +301,7 @@ cast_shadow = 0
 mesh = SubResource("Mesh_wall_side")
 
 [node name="Shape" type="CollisionShape3D" parent="SideWallLeft" unique_id=1320574621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 0)
 shape = SubResource("Shape_wall_side")
 
 [node name="SideWallRight" type="StaticBody3D" parent="." unique_id=1591127738]
@@ -311,6 +313,7 @@ cast_shadow = 0
 mesh = SubResource("Mesh_wall_side")
 
 [node name="Shape" type="CollisionShape3D" parent="SideWallRight" unique_id=160857264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
 shape = SubResource("Shape_wall_side")
 
 [node name="PillarLeft" type="MeshInstance3D" parent="."]

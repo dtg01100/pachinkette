@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/coin.gd" id="1_coin"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_token"]
+friction = 0.30
+bounce = 0.10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_token"]
+top_radius = 0.072
+bottom_radius = 0.072
+height = 0.026
+radial_segments = 28
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+inner_radius = 0.050
+outer_radius = 0.062
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_rim"]
+albedo_color = Color(0.76, 0.50, 0.14, 1)
+metallic = 0.92
+roughness = 0.22
+emission_enabled = true
+emission = Color(0.22, 0.13, 0.02, 1)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_token"]
+height = 0.026
+radius = 0.072
+
+[node name="HeavyToken" type="RigidBody3D" groups=["coins"]]
+mass = 0.11
+physics_material_override = SubResource("PhysicsMaterial_token")
+contact_monitor = true
+max_contacts_reported = 1
+continuous_cd = true
+linear_damp = 0.08
+angular_damp = 0.45
+script = ExtResource("1_coin")
+payout_value = 3
+jackpot_value = 10
+is_heavy_token = true
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_token")
+
+[node name="RimTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0)
+material_override = SubResource("Mat_rim")
+mesh = SubResource("TorusMesh_rim")
+
+[node name="RimBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.011, 0)
+material_override = SubResource("Mat_rim")
+mesh = SubResource("TorusMesh_rim")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CylinderShape3D_token")

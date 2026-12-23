@@ -1,0 +1,660 @@
+[gd_scene format=3 uid="uid://dnodo0m0duk6b"]
+
+[ext_resource type="Script" uid="uid://sywent8uftyu" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://dt6jqlbn33ulj" path="res://scripts/pusher.gd" id="2_pusher"]
+[ext_resource type="AudioStream" uid="uid://d2ermihdr8ma2" path="res://sounds/clink.wav" id="3_clink"]
+[ext_resource type="AudioStream" path="res://sounds/launch.wav" id="3b_launch"]
+[ext_resource type="AudioStream" path="res://sounds/bell.wav" id="3c_bell"]
+[ext_resource type="AudioStream" path="res://sounds/gate.wav" id="3d_gate"]
+[ext_resource type="AudioStream" uid="uid://dmd765d5t5r81" path="res://sounds/payout.wav" id="4_payout"]
+[ext_resource type="AudioStream" uid="uid://dy4ymhokxujg1" path="res://sounds/jackpot.wav" id="5_jackpot"]
+[ext_resource type="AudioStream" path="res://sounds/drain.wav" id="5b_drain"]
+[ext_resource type="Script" uid="uid://xj80iiksswgr" path="res://scripts/pachinko.gd" id="6_pachinko"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.09, 0.07, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.74, 0.6, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_deck"]
+friction = 0.15
+bounce = 0.02
+absorbent = true
+
+[sub_resource type="StandardMaterial3D" id="Mat_deck"]
+albedo_color = Color(0.14, 0.1, 0.08, 1)
+metallic = 0.12
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="Mat_walnut"]
+albedo_color = Color(0.22, 0.14, 0.09, 1)
+metallic = 0.05
+roughness = 0.58
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.9, 0.7, 0.28, 1)
+metallic = 0.88
+roughness = 0.26
+
+[sub_resource type="StandardMaterial3D" id="Mat_tray"]
+albedo_color = Color(0.24, 0.11, 0.09, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Mat_jackpot_pad"]
+albedo_color = Color(0.95, 0.72, 0.24, 1)
+metallic = 0.55
+roughness = 0.28
+emission_enabled = true
+emission = Color(1, 0.68, 0.18, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_glass"]
+transparency = 1
+albedo_color = Color(1, 0.95, 0.86, 0.09)
+metallic = 0.08
+roughness = 0.08
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pusher"]
+friction = 0.22
+bounce = 0.02
+absorbent = true
+
+[sub_resource type="BoxMesh" id="Mesh_deck"]
+size = Vector3(1.9, 0.16, 1.7)
+
+[sub_resource type="BoxShape3D" id="Shape_deck"]
+size = Vector3(1.9, 0.16, 1.7)
+
+[sub_resource type="BoxMesh" id="Mesh_lip"]
+size = Vector3(1.9, 0.008, 0.016)
+
+[sub_resource type="BoxMesh" id="Mesh_pusher"]
+size = Vector3(1.86, 0.09, 0.98)
+
+[sub_resource type="BoxShape3D" id="Shape_pusher"]
+size = Vector3(1.86, 0.09, 0.98)
+
+[sub_resource type="BoxMesh" id="Mesh_upper_back"]
+size = Vector3(1.9, 0.16, 0.06)
+
+[sub_resource type="BoxShape3D" id="Shape_upper_back"]
+size = Vector3(1.9, 0.16, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_side"]
+size = Vector3(0.04, 0.42, 1.72)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_side"]
+size = Vector3(0.04, 0.42, 1.72)
+
+[sub_resource type="BoxMesh" id="Mesh_pillar"]
+size = Vector3(0.07, 0.2, 1.78)
+
+[sub_resource type="BoxMesh" id="Mesh_tray"]
+size = Vector3(1.96, 0.1, 0.66)
+
+[sub_resource type="BoxShape3D" id="Shape_tray"]
+size = Vector3(1.96, 0.1, 0.66)
+
+[sub_resource type="BoxMesh" id="Mesh_tray_front"]
+size = Vector3(2.06, 0.34, 0.05)
+
+[sub_resource type="BoxShape3D" id="Shape_tray_front"]
+size = Vector3(2.06, 0.34, 0.05)
+
+[sub_resource type="BoxMesh" id="Mesh_tray_front_trim"]
+size = Vector3(2.08, 0.024, 0.065)
+
+[sub_resource type="BoxMesh" id="Mesh_tray_side"]
+size = Vector3(0.05, 0.34, 0.66)
+
+[sub_resource type="BoxShape3D" id="Shape_tray_side"]
+size = Vector3(0.05, 0.34, 0.66)
+
+[sub_resource type="BoxMesh" id="Mesh_divider"]
+size = Vector3(0.025, 0.22, 0.58)
+
+[sub_resource type="BoxShape3D" id="Shape_divider"]
+size = Vector3(0.025, 0.22, 0.58)
+
+[sub_resource type="BoxMesh" id="Mesh_jackpot_pad"]
+size = Vector3(0.415, 0.012, 0.56)
+
+[sub_resource type="BoxMesh" id="Mesh_plaque"]
+size = Vector3(0.44, 0.16, 0.024)
+
+[sub_resource type="BoxShape3D" id="Shape_payout"]
+size = Vector3(1.88, 0.34, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_badge"]
+bg_color = Color(0.14, 0.09, 0.06, 0.84)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.64, 0.26, 0.9)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_badge_pressed"]
+bg_color = Color(0.28, 0.18, 0.09, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.42, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_modal"]
+bg_color = Color(0.12, 0.08, 0.05, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.88, 0.68, 0.28, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_backdrop"]
+bg_color = Color(0.04, 0.03, 0.02, 0.72)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_reset_btn"]
+bg_color = Color(0.2, 0.13, 0.08, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.7, 0.28, 0.95)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_right = 34
+corner_radius_bottom_left = 34
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_reset_btn_pressed"]
+bg_color = Color(0.35, 0.23, 0.11, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.42, 1)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_right = 34
+corner_radius_bottom_left = 34
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_charge_bg"]
+bg_color = Color(0.11, 0.08, 0.06, 0.72)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.56, 0.22, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_charge_fill"]
+bg_color = Color(0.98, 0.74, 0.24, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Main" type="Node3D" unique_id=621897432]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1480182160]
+environment = SubResource("Environment_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=681900139]
+transform = Transform3D(0.92, 0.30, -0.25, 0, 0.64, 0.77, 0.39, -0.71, 0.59, 0, 4.2, 1.5)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="BoardLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.35)
+light_color = Color(1, 0.86, 0.65, 1)
+light_energy = 0.6
+omni_range = 3.0
+
+[node name="JackpotLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 1.05)
+light_color = Color(1, 0.78, 0.32, 1)
+light_energy = 0.7
+omni_range = 1.2
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=389807616]
+transform = Transform3D(1, 0, 0, 0, 0.8994, 0.4372, 0, -0.4372, 0.8994, 0, 2.25, 3.55)
+keep_aspect = 0
+fov = 44.0
+
+[node name="Deck" type="StaticBody3D" parent="." unique_id=1064281371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, -0.1)
+physics_material_override = SubResource("PhysicsMaterial_deck")
+
+[node name="Mesh" type="MeshInstance3D" parent="Deck" unique_id=1491125571]
+material_override = SubResource("Mat_deck")
+mesh = SubResource("Mesh_deck")
+
+[node name="Shape" type="CollisionShape3D" parent="Deck" unique_id=845299393]
+shape = SubResource("Shape_deck")
+
+[node name="DeckLip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.004, 0.746)
+material_override = SubResource("Mat_brass")
+mesh = SubResource("Mesh_lip")
+
+[node name="Pusher" type="AnimatableBody3D" parent="." unique_id=1564240578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.047, -0.77)
+physics_material_override = SubResource("PhysicsMaterial_pusher")
+script = ExtResource("2_pusher")
+
+[node name="Mesh" type="MeshInstance3D" parent="Pusher" unique_id=595157104]
+material_override = SubResource("Mat_brass")
+mesh = SubResource("Mesh_pusher")
+
+[node name="Shape" type="CollisionShape3D" parent="Pusher" unique_id=1558544437]
+shape = SubResource("Shape_pusher")
+
+[node name="UpperBackWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.176, -0.49)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperBackWall"]
+material_override = SubResource("Mat_walnut")
+mesh = SubResource("Mesh_upper_back")
+
+[node name="Shape" type="CollisionShape3D" parent="UpperBackWall"]
+shape = SubResource("Shape_upper_back")
+
+[node name="SideWallLeft" type="StaticBody3D" parent="." unique_id=2137296887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.97, 0.21, -0.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="SideWallLeft" unique_id=1272943591]
+material_override = SubResource("Mat_glass")
+cast_shadow = 0
+mesh = SubResource("Mesh_wall_side")
+
+[node name="Shape" type="CollisionShape3D" parent="SideWallLeft" unique_id=1320574621]
+shape = SubResource("Shape_wall_side")
+
+[node name="SideWallRight" type="StaticBody3D" parent="." unique_id=1591127738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.97, 0.21, -0.1)
+
+[node name="Mesh" type="MeshInstance3D" parent="SideWallRight" unique_id=85726999]
+material_override = SubResource("Mat_glass")
+cast_shadow = 0
+mesh = SubResource("Mesh_wall_side")
+
+[node name="Shape" type="CollisionShape3D" parent="SideWallRight" unique_id=160857264]
+shape = SubResource("Shape_wall_side")
+
+[node name="PillarLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.025, 0.02, -0.1)
+material_override = SubResource("Mat_walnut")
+mesh = SubResource("Mesh_pillar")
+
+[node name="PillarRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.025, 0.02, -0.1)
+material_override = SubResource("Mat_walnut")
+mesh = SubResource("Mesh_pillar")
+
+[node name="Tray" type="StaticBody3D" parent="." unique_id=178568868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 1.07)
+
+[node name="Mesh" type="MeshInstance3D" parent="Tray" unique_id=319271505]
+material_override = SubResource("Mat_tray")
+mesh = SubResource("Mesh_tray")
+
+[node name="Shape" type="CollisionShape3D" parent="Tray" unique_id=779460897]
+shape = SubResource("Shape_tray")
+
+[node name="TrayFront" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 1.385)
+
+[node name="Mesh" type="MeshInstance3D" parent="TrayFront"]
+material_override = SubResource("Mat_walnut")
+mesh = SubResource("Mesh_tray_front")
+
+[node name="Shape" type="CollisionShape3D" parent="TrayFront"]
+shape = SubResource("Shape_tray_front")
+
+[node name="TrayFrontTrim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 1.385)
+material_override = SubResource("Mat_brass")
+mesh = SubResource("Mesh_tray_front_trim")
+
+[node name="TraySideLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.005, -0.25, 1.07)
+
+[node name="Mesh" type="MeshInstance3D" parent="TraySideLeft"]
+material_override = SubResource("Mat_walnut")
+mesh = SubResource("Mesh_tray_side")
+
+[node name="Shape" type="CollisionShape3D" parent="TraySideLeft"]
+shape = SubResource("Shape_tray_side")
+
+[node name="TraySideRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.005, -0.25, 1.07)
+
+[node name="Mesh" type="MeshInstance3D" parent="TraySideRight"]
+material_override = SubResource("Mat_walnut")
+mesh = SubResource("Mesh_tray_side")
+
+[node name="Shape" type="CollisionShape3D" parent="TraySideRight"]
+shape = SubResource("Shape_tray_side")
+
+[node name="JackpotDividerLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, -0.26, 1.07)
+
+[node name="Mesh" type="MeshInstance3D" parent="JackpotDividerLeft"]
+material_override = SubResource("Mat_brass")
+mesh = SubResource("Mesh_divider")
+
+[node name="Shape" type="CollisionShape3D" parent="JackpotDividerLeft"]
+shape = SubResource("Shape_divider")
+
+[node name="JackpotDividerRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, -0.26, 1.07)
+
+[node name="Mesh" type="MeshInstance3D" parent="JackpotDividerRight"]
+material_override = SubResource("Mat_brass")
+mesh = SubResource("Mesh_divider")
+
+[node name="Shape" type="CollisionShape3D" parent="JackpotDividerRight"]
+shape = SubResource("Shape_divider")
+
+[node name="JackpotPad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.364, 1.06)
+material_override = SubResource("Mat_jackpot_pad")
+cast_shadow = 0
+mesh = SubResource("Mesh_jackpot_pad")
+
+[node name="JackpotPlaque" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 1.408)
+material_override = SubResource("Mat_brass")
+mesh = SubResource("Mesh_plaque")
+
+[node name="JackpotLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 1.425)
+modulate = Color(0.22, 0.11, 0.04, 1)
+outline_modulate = Color(1, 0.85, 0.4, 0.8)
+text = "×5"
+font_size = 44
+outline_size = 6
+pixel_size = 0.0028
+
+[node name="PinBoard" type="Node3D" parent="." unique_id=1664008583]
+transform = Transform3D(1, 0, 0, 0, 0.40673664, -0.91354546, 0, 0.91354546, 0.40673664, 0, 0.952, -0.637)
+script = ExtResource("6_pachinko")
+
+[node name="PayoutArea" type="Area3D" parent="." unique_id=114926424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 1.07)
+
+[node name="Shape" type="CollisionShape3D" parent="PayoutArea" unique_id=1129202626]
+shape = SubResource("Shape_payout")
+
+[node name="Coins" type="Node3D" parent="." unique_id=730988683]
+
+[node name="Sounds" type="Node" parent="." unique_id=1096273064]
+
+[node name="Clink" type="AudioStreamPlayer" parent="Sounds" unique_id=470991691]
+stream = ExtResource("3_clink")
+volume_db = -12.0
+max_polyphony = 6
+
+[node name="Launch" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("3b_launch")
+volume_db = -6.0
+max_polyphony = 3
+
+[node name="Bell" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("3c_bell")
+volume_db = -6.0
+max_polyphony = 4
+
+[node name="Gate" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("3d_gate")
+volume_db = -5.0
+max_polyphony = 3
+
+[node name="Payout" type="AudioStreamPlayer" parent="Sounds" unique_id=99754450]
+stream = ExtResource("4_payout")
+volume_db = -6.0
+max_polyphony = 6
+
+[node name="Jackpot" type="AudioStreamPlayer" parent="Sounds" unique_id=1353990100]
+stream = ExtResource("5_jackpot")
+volume_db = -4.0
+max_polyphony = 3
+
+[node name="Drain" type="AudioStreamPlayer" parent="Sounds"]
+stream = ExtResource("5b_drain")
+volume_db = -5.0
+max_polyphony = 4
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=602893575]
+
+[node name="TopBar" type="HBoxContainer" parent="HUD" unique_id=1479912970]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 36.0
+offset_right = -18.0
+offset_bottom = 104.0
+grow_horizontal = 2
+theme_override_constants/separation = 12
+
+[node name="BalanceBadge" type="PanelContainer" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_badge")
+
+[node name="BalanceLabel" type="Label" parent="HUD/TopBar/BalanceBadge" unique_id=1414969156]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 26
+text = "Coins: 50"
+
+[node name="PayoutBadge" type="PanelContainer" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_badge")
+
+[node name="PayoutLabel" type="Label" parent="HUD/TopBar/PayoutBadge" unique_id=2131082889]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.9, 0.8, 1)
+theme_override_font_sizes/font_size = 26
+text = "Total: 0"
+
+[node name="Spacer" type="Control" parent="HUD/TopBar" unique_id=1106782496]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ResetButton" type="Button" parent="HUD/TopBar"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("StyleBox_reset_btn")
+theme_override_styles/hover = SubResource("StyleBox_reset_btn")
+theme_override_styles/pressed = SubResource("StyleBox_reset_btn_pressed")
+text = "↻"
+
+[node name="TableBar" type="HBoxContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 116.0
+offset_right = -18.0
+offset_bottom = 184.0
+grow_horizontal = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="PrevTableButton" type="Button" parent="HUD/TableBar"]
+custom_minimum_size = Vector2(72, 66)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBox_reset_btn")
+theme_override_styles/hover = SubResource("StyleBox_reset_btn")
+theme_override_styles/pressed = SubResource("StyleBox_reset_btn_pressed")
+text = "◀"
+
+[node name="TablePickerButton" type="Button" parent="HUD/TableBar"]
+custom_minimum_size = Vector2(320, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 0
+theme_override_colors/font_color = Color(0.98, 0.88, 0.62, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBox_badge")
+theme_override_styles/hover = SubResource("StyleBox_badge_pressed")
+theme_override_styles/pressed = SubResource("StyleBox_badge_pressed")
+text = "Clockwork Parlor · 0 ▾"
+
+[node name="NextTableButton" type="Button" parent="HUD/TableBar"]
+custom_minimum_size = Vector2(72, 66)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBox_reset_btn")
+theme_override_styles/hover = SubResource("StyleBox_reset_btn")
+theme_override_styles/pressed = SubResource("StyleBox_reset_btn_pressed")
+text = "▶"
+
+[node name="ChargeBar" type="ProgressBar" parent="HUD" unique_id=807380524]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -126.0
+offset_right = 160.0
+offset_bottom = -102.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/background = SubResource("StyleBox_charge_bg")
+theme_override_styles/fill = SubResource("StyleBox_charge_fill")
+show_percentage = false
+
+[node name="ToastLabel" type="Label" parent="HUD" unique_id=1576516530]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -84.0
+offset_right = -24.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.88, 0.62, 0.92)
+theme_override_colors/font_shadow_color = Color(0.08, 0.05, 0.03, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 24
+text = "Hold anywhere to launch"
+horizontal_alignment = 1
+
+[node name="TablePickerOverlay" type="Control" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="Button" parent="HUD/TablePickerOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBox_backdrop")
+theme_override_styles/hover = SubResource("StyleBox_backdrop")
+theme_override_styles/pressed = SubResource("StyleBox_backdrop")
+theme_override_styles/focus = SubResource("StyleBox_backdrop")
+
+[node name="ModalPanel" type="PanelContainer" parent="HUD/TablePickerOverlay"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.04
+anchor_top = 0.05
+anchor_right = 0.96
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_modal")
+
+[node name="VBox" type="VBoxContainer" parent="HUD/TablePickerOverlay/ModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="HUD/TablePickerOverlay/ModalPanel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUD/TablePickerOverlay/ModalPanel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
+theme_override_font_sizes/font_size = 32
+text = "Tables"
+
+[node name="CloseButton" type="Button" parent="HUD/TablePickerOverlay/ModalPanel/VBox/Header"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 0.86, 0.48, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBox_reset_btn")
+theme_override_styles/hover = SubResource("StyleBox_reset_btn")
+theme_override_styles/pressed = SubResource("StyleBox_reset_btn_pressed")
+text = "✕"
+
+[node name="Scroll" type="ScrollContainer" parent="HUD/TablePickerOverlay/ModalPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = false
+scroll_deadzone = 18
+horizontal_scroll_mode = 0
+
+[node name="TableGrid" type="GridContainer" parent="HUD/TablePickerOverlay/ModalPanel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2

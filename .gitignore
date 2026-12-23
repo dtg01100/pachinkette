@@ -1,0 +1,7 @@
+.godot/
+build/
+*.apk
+*.aab
+*.tmp
+*.swp
+.DS_Store

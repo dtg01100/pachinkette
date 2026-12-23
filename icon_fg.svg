@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="brassRim" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#fff0a8"/>
+      <stop offset="32%" stop-color="#ebb43e"/>
+      <stop offset="70%" stop-color="#b97b18"/>
+      <stop offset="100%" stop-color="#764b0e"/>
+    </linearGradient>
+    <linearGradient id="brassDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b9832a"/>
+      <stop offset="100%" stop-color="#58390c"/>
+    </linearGradient>
+    <linearGradient id="baize" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#274634"/>
+      <stop offset="58%" stop-color="#15281c"/>
+      <stop offset="100%" stop-color="#0b150f"/>
+    </linearGradient>
+    <radialGradient id="bellGlow" cx="42%" cy="35%" r="62%">
+      <stop offset="0%" stop-color="#fff6c4"/>
+      <stop offset="40%" stop-color="#ffbc3d"/>
+      <stop offset="82%" stop-color="#c97710"/>
+      <stop offset="100%" stop-color="#7d4306"/>
+    </radialGradient>
+    <radialGradient id="goldCoin" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#fff2b0"/>
+      <stop offset="38%" stop-color="#f2bd46"/>
+      <stop offset="76%" stop-color="#c1821b"/>
+      <stop offset="100%" stop-color="#7d4f0d"/>
+    </radialGradient>
+    <radialGradient id="copperCoin" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#ffd2aa"/>
+      <stop offset="40%" stop-color="#d87f44"/>
+      <stop offset="78%" stop-color="#9e4d1e"/>
+      <stop offset="100%" stop-color="#5f290c"/>
+    </radialGradient>
+    <linearGradient id="pusherBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffea99"/>
+      <stop offset="45%" stop-color="#d99a26"/>
+      <stop offset="100%" stop-color="#7d4f0d"/>
+    </linearGradient>
+    <radialGradient id="bellHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffcb4d" stop-opacity="0.65"/>
+      <stop offset="60%" stop-color="#f09a1a" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#f09a1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Subtle shadow behind cabinet -->
+  <path d="M 118 232 A 130 130 0 0 1 378 232 L 378 308 Q 378 320 366 320 L 130 320 Q 118 320 118 308 Z" fill="#090503" fill-opacity="0.45"/>
+
+  <!-- External right-side brass plunger bracket, coils, rod & knob -->
+  <rect x="372" y="250" width="22" height="8" rx="3" fill="url(#brassDark)"/>
+  <rect x="380" y="262" width="6" height="28" rx="2" fill="url(#brassDark)"/>
+  <rect x="376" y="267" width="14" height="3.5" rx="1.7" fill="#f5cf6e"/>
+  <rect x="376" y="274" width="14" height="3.5" rx="1.7" fill="#f5cf6e"/>
+  <rect x="376" y="281" width="14" height="3.5" rx="1.7" fill="#f5cf6e"/>
+  <circle cx="383" cy="296" r="13" fill="url(#brassRim)"/>
+  <circle cx="379" cy="292" r="4.2" fill="#fff6cf" fill-opacity="0.72"/>
+
+  <!-- Outer walnut bezel arch -->
+  <path d="M 118 226 A 128 128 0 0 1 374 226 L 374 302 Q 374 314 362 314 L 130 314 Q 118 314 118 302 Z" fill="#2c1a0f"/>
+
+  <!-- Brass semicircular outer arch -->
+  <path d="M 128 226 A 118 118 0 0 1 364 226 L 364 294 Q 364 304 354 304 L 138 304 Q 128 304 128 294 Z" fill="url(#brassRim)"/>
+
+  <!-- Baize interior playfield -->
+  <path d="M 140 226 A 106 106 0 0 1 352 226 L 352 288 Q 352 294 346 294 L 146 294 Q 140 294 140 288 Z" fill="url(#baize)"/>
+
+  <!-- Delicate inlay ring -->
+  <circle cx="240" cy="222" r="66" fill="none" stroke="#c89332" stroke-width="2" stroke-opacity="0.28"/>
+
+  <!-- Right-side launch lane divider & bottom seal -->
+  <rect x="328" y="218" width="6" height="76" rx="3" fill="url(#brassRim)"/>
+  <rect x="334" y="280" width="18" height="14" rx="2" fill="url(#brassDark)"/>
+  <rect x="336" y="268" width="14" height="10" rx="2" fill="url(#brassRim)"/>
+
+  <!-- Bottom-left OUT pocket accent & amber x2 graze strip -->
+  <rect x="142" y="274" width="38" height="18" rx="3" fill="#5e1714"/>
+  <rect x="184" y="274" width="38" height="18" rx="3" fill="#c9881c"/>
+  <rect x="180" y="271" width="4" height="23" rx="1.5" fill="url(#brassDark)"/>
+
+  <!-- Bell bumper glow halo & 3 lit amber bulbs -->
+  <circle cx="236" cy="200" r="42" fill="url(#bellHalo)"/>
+  <circle cx="211" cy="166" r="5" fill="#ffe17d"/>
+  <circle cx="236" cy="156" r="5.5" fill="#ffe17d"/>
+  <circle cx="261" cy="166" r="5" fill="#ffe17d"/>
+
+  <!-- Bell bumper dome -->
+  <circle cx="236" cy="200" r="22" fill="url(#bellGlow)" stroke="#7a4508" stroke-width="2.5"/>
+  <circle cx="236" cy="200" r="10" fill="url(#brassRim)"/>
+  <circle cx="230" cy="193" r="4" fill="#fff9de" fill-opacity="0.82"/>
+
+  <!-- Symmetric brass pins -->
+  <g>
+    <circle cx="176" cy="198" r="6" fill="url(#brassRim)"/>
+    <circle cx="174" cy="196" r="1.8" fill="#fff8d6"/>
+    <circle cx="296" cy="198" r="6" fill="url(#brassRim)"/>
+    <circle cx="294" cy="196" r="1.8" fill="#fff8d6"/>
+    <circle cx="192" cy="236" r="6" fill="url(#brassRim)"/>
+    <circle cx="190" cy="234" r="1.8" fill="#fff8d6"/>
+    <circle cx="240" cy="246" r="6" fill="url(#brassRim)"/>
+    <circle cx="238" cy="244" r="1.8" fill="#fff8d6"/>
+    <circle cx="288" cy="236" r="6" fill="url(#brassRim)"/>
+    <circle cx="286" cy="234" r="1.8" fill="#fff8d6"/>
+    <circle cx="164" cy="248" r="5.5" fill="url(#brassRim)"/>
+    <circle cx="162" cy="246" r="1.6" fill="#fff8d6"/>
+    <circle cx="312" cy="252" r="5.5" fill="url(#brassRim)"/>
+    <circle cx="310" cy="250" r="1.6" fill="#fff8d6"/>
+  </g>
+
+  <!-- Sleek gleaming brass pusher bar -->
+  <rect x="122" y="302" width="252" height="24" rx="9" fill="#090503" fill-opacity="0.4"/>
+  <rect x="122" y="298" width="252" height="24" rx="9" fill="url(#pusherBar)" stroke="#68410a" stroke-width="2"/>
+  <rect x="134" y="302" width="228" height="4.5" rx="2.2" fill="#fff5c8" fill-opacity="0.65"/>
+
+  <!-- Cascading burnished copper coin (right-back) -->
+  <circle cx="298" cy="348" r="42" fill="#090503" fill-opacity="0.38"/>
+  <circle cx="298" cy="343" r="41" fill="#5e280a"/>
+  <circle cx="298" cy="343" r="36" fill="url(#copperCoin)"/>
+  <circle cx="298" cy="343" r="28" fill="none" stroke="#6c2f0c" stroke-width="3" stroke-opacity="0.72"/>
+  <path d="M 298 327 L 303 338 L 314 343 L 303 348 L 298 359 L 293 348 L 282 343 L 293 338 Z" fill="#ffd9b3" fill-opacity="0.65"/>
+
+  <!-- Hero warm-brass gold coin (left-front) -->
+  <circle cx="212" cy="355" r="48" fill="#090503" fill-opacity="0.44"/>
+  <circle cx="212" cy="349" r="47" fill="#6b420a"/>
+  <circle cx="212" cy="349" r="41.5" fill="url(#goldCoin)"/>
+  <circle cx="212" cy="349" r="32.5" fill="none" stroke="#784b0d" stroke-width="3.5" stroke-opacity="0.80"/>
+  <!-- Engraved 4-point brass parlor star (pure vector path, zero text) -->
+  <path d="M 212 325 L 219 342 L 236 349 L 219 356 L 212 373 L 205 356 L 188 349 L 205 342 Z" fill="#7c4d0c"/>
+  <path d="M 212 330 L 217 344 L 231 349 L 217 354 L 212 368 L 207 354 L 193 349 L 207 344 Z" fill="#ffefad" fill-opacity="0.65"/>
+  <!-- Specular glint -->
+  <ellipse cx="195" cy="326" rx="14" ry="5.5" transform="rotate(-32 195 326)" fill="#ffffff" fill-opacity="0.40"/>
+</svg>

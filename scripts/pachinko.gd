@@ -160,7 +160,7 @@ func _process(delta: float) -> void:
 	if _edge_flash > 0.0:
 		_edge_flash = maxf(0.0, _edge_flash - delta * 2.5)
 		if _edge_mat:
-			_edge_mat.emission_energy_multiplier = 0.55 + _edge_flash * 2.4
+			_edge_mat.emission_energy_multiplier = 0.36 + _edge_flash * 2.2
 
 
 func _physics_process(delta: float) -> void:
@@ -997,7 +997,7 @@ func _build_drain_pocket() -> void:
 	_edge_mat.albedo_color = Color(0.82, 0.56, 0.14)
 	_edge_mat.emission_enabled = true
 	_edge_mat.emission = Color(1.0, 0.76, 0.22)
-	_edge_mat.emission_energy_multiplier = 0.55
+	_edge_mat.emission_energy_multiplier = 0.36
 	_edge_mat.metallic = 0.65
 	_edge_mat.roughness = 0.26
 
@@ -1012,10 +1012,10 @@ func _build_drain_pocket() -> void:
 
 	var edge_label := Label3D.new()
 	edge_label.text = "×2"
-	edge_label.modulate = Color(1.0, 0.94, 0.62)
-	edge_label.outline_modulate = Color(0.24, 0.13, 0.03, 0.95)
+	edge_label.modulate = Color(0.20, 0.10, 0.03)
+	edge_label.outline_modulate = Color(1.0, 0.88, 0.45, 0.9)
 	edge_label.font_size = 34
-	edge_label.outline_size = 6
+	edge_label.outline_size = 7
 	edge_label.pixel_size = 0.0022
 	edge_label.position = Vector3(-0.50, 0.008, 0.675)
 	edge_label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)

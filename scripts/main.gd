@@ -12,7 +12,6 @@ const SAVE_VERSION: int = 2
 const SAVE_DEBOUNCE: float = 2.0
 const JACKPOT_HALF_WIDTH: float = 0.22
 const CHARGE_TIME: float = 0.85
-const LAUNCH_COOLDOWN: float = 0.18
 const MIN_IMPULSE: float = 0.155
 const MAX_IMPULSE: float = 0.244
 const DROP_Z_SHELF: float = -0.32
@@ -23,6 +22,7 @@ const CHARGE_HAPTIC_STEPS := [0.25, 0.50, 0.75, 1.0]
 
 @export var save_path: String = "user://save.json"
 @export var persistence_enabled: bool = true
+@export var launch_cooldown: float = 0.15
 
 @onready var _pin_board: Node3D = $PinBoard
 @onready var _pusher: AnimatableBody3D = $Pusher
@@ -361,7 +361,7 @@ func launch(power: float) -> bool:
 		resting.apply_central_impulse(_pin_board.up_slope() * lerpf(MIN_IMPULSE, MAX_IMPULSE, p))
 		_launch_sound.pitch_scale = randf_range(0.94, 1.06) + p * 0.08
 		_launch_sound.play()
-		_launch_cooldown = LAUNCH_COOLDOWN
+		_launch_cooldown = launch_cooldown
 		_has_launched = true
 		return true
 
@@ -377,7 +377,7 @@ func launch(power: float) -> bool:
 	coin.apply_central_impulse(_pin_board.up_slope() * lerpf(MIN_IMPULSE, MAX_IMPULSE, p))
 	_launch_sound.pitch_scale = randf_range(0.94, 1.06) + p * 0.08
 	_launch_sound.play()
-	_launch_cooldown = LAUNCH_COOLDOWN
+	_launch_cooldown = launch_cooldown
 	balance -= 1
 	_has_launched = true
 	_mark_dirty()

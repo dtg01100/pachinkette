@@ -30,9 +30,13 @@ var _behind_plunger := 0
 var _power_cursor := 0
 var _last_tick_usec := 0
 var _frame_times_ms: Array[float] = []
+var _cooldown_override: float = -1.0
 
 
 func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		_cooldown_override = maxf(0.0, args[0].to_float())
 	_scene = load("res://scenes/main.tscn")
 	_start_next_phase()
 
@@ -54,6 +58,8 @@ func _start_next_phase() -> void:
 	_main.persistence_enabled = false
 	root.add_child(_main)
 	_main.balance = 100000
+	if _cooldown_override >= 0.0:
+		_main.launch_cooldown = _cooldown_override
 	_main.get_node("PinBoard").generate_layout(7, 0)
 
 	_phase_frame = 0
@@ -70,8 +76,8 @@ func _start_next_phase() -> void:
 	_power_cursor = 0
 	_frame_times_ms.clear()
 	_last_tick_usec = Time.get_ticks_usec()
-	print("\n=== Phase %d: %s (spam=%df settle=%df powers=%s) ===" % [
-		_phase_idx + 1, cfg["name"], cfg["spam_frames"], cfg["settle_frames"], cfg["powers"]
+	print("\n=== Phase %d: %s (spam=%df settle=%df cooldown=%.3fs powers=%s) ===" % [
+		_phase_idx + 1, cfg["name"], cfg["spam_frames"], cfg["settle_frames"], _main.launch_cooldown, cfg["powers"]
 	])
 
 
